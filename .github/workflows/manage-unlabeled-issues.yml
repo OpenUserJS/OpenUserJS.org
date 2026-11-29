@@ -14,6 +14,13 @@ jobs:
         with:
           github-token: ${{ github.token }}
           script: |
+            const exemptRoles = ['OWNER', 'MEMBER'];
+            const authorRole = context.payload.issue.author_association;
+
+            if (exemptRoles.includes(authorRole)) {
+              return;
+            }
+            
             if (context.payload.issue.labels.length === 0) {
               await github.rest.issues.update({
                 owner: context.repo.owner,
