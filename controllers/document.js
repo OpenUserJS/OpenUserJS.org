@@ -171,6 +171,10 @@ exports.view = function (aReq, aRes, aNext) {
       modelParser.parseDateProperty(options, 'lastRestart');
     }
 
+    // Denote if experimental minification is bypassed
+    options.minification = {};
+    options.minification.bypass = process.env.DISABLE_SCRIPT_MINIFICATION === 'true';
+
     // Denote if storage is in RO mode
     options.lockdown = {};
     options.lockdown.scriptStorageRO = process.env.READ_ONLY_SCRIPT_STORAGE === 'true';

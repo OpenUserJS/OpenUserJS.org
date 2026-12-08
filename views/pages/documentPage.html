@@ -21,6 +21,7 @@
             <ul>
               {{#lockdown.scriptStorageRO}}<li>Read-Only Script storage mode is in effect.</li>{{/lockdown.scriptStorageRO}}
               {{#lockdown.updateURLCheck}}<li>UserScript metadata block <code>// @updateURL</code> is required. See <a href="/about/Frequently-Asked-Questions#q-does-openuserjs-org-have-meta-">this FAQ</a>.</li>{{/lockdown.updateURLCheck}}
+              {{#minification.bypass}}<li>Experimental script minification is currently bypassed.</li>{{/minification.bypass}}
               <li><em>No other site status messages at this time.</em></li>
             </ul>
           </div>
