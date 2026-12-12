@@ -49,7 +49,11 @@
                 <p><i class="fa fa-fw fa-exclamation-triangle"></i> <b>Antifeature:</b> <a href="/about/Frequently-Asked-Questions#q-what-is-antifeature-"><i>unspecified</i></a>
               {{/hasAntiFeature}}
               {{#hasAntiFeature}}
-                <p><i class="fa fa-fw fa-exclamation-triangle"></i> <b>Antifeature:</b> <span>{{#script.antifeatures}}<a href="/about/Frequently-Asked-Questions#{{name}}-antifeature" title="{{comment}}"> {{name}}</a>{{/script.antifeatures}}</span></p>
+                <p><i class="fa fa-fw fa-exclamation-triangle"></i> <b>Antifeature:</b> <span>
+                {{#script.antifeatures}}
+                  <a href="/about/Frequently-Asked-Questions#{{id_prefix}}-antifeature" title="{{comment}}">{{#isCWE}}<i>{{name}}</i>{{/isCWE}}{{^isCWE}}{{name}}{{/isCWE}}</a>
+                {{/script.antifeatures}}
+                </span></p>
               {{/hasAntiFeature}}
               {{#hasCollab}}
               <p><i class="fa fa-fw fa-user"></i> <b>Collaborator:</b> {{#script.collaborators}} <span class="label label-info"><a href="/users/{{{url}}}">{{text}}</a></span> {{/script.collaborators}}</p>

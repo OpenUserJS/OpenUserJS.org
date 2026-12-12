@@ -83,6 +83,8 @@ var getScriptPageTasks = function (aOptions) {
   var licenseConflict = false;
   var antifeature = null;
   var types = [];
+  var reservedKeys = Object.getOwnPropertyNames(Array.prototype)
+    .concat(Object.getOwnPropertyNames(Object.prototype), ['prototype', '__proto__']);
   var author = null;
   var collaborator = null;
 
@@ -183,12 +185,27 @@ var getScriptPageTasks = function (aOptions) {
     aOptions.hasAntiFeature = true;
 
     antifeature.forEach(function (aElement, aIndex, aArray) {
-      var type = types[aElement.value1];
-      var comment = type ? (type.comment || '') : '';
+      var type = null;
+      var comment = null;
+      var key = aElement.value1;
+      var value = aElement.value2;
+      var CWE = 'CWE'; // Usually CWE-1321 but can be any Object property or added built-in property
 
-      types[aElement.value1] = { name: aElement.value1, comment:
-        (aElement.value2 ? aElement.value2 : '')
-          + (comment ? (aElement.value2 ? '\n' : '') + comment: '')
+      if (reservedKeys.indexOf(key) !== -1) {
+        value = '`' + key + '`' + (value ? ' ' + value : '');
+        key = CWE;
+      }
+
+      type = types[key];
+      comment = type ? (type.comment || '') : '';
+
+      types[key] = {
+        id_prefix: key.toLowerCase(), // Satiate markdown bookmark rendering
+        name: key,
+        comment:
+          (value ? value : '')
+            + (comment ? (value ? '\n' : '') + comment : ''),
+        isCWE: key === CWE
       };
     });
 
