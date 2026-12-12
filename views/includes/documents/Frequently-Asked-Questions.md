@@ -312,6 +312,10 @@ The following key type(s) are currently __not__ supported:
 If any of these keys are present then additional consideration should be utilized for moderation requests. If any key is absent and a script is found to contain Code relevant to these types please flag the script for moderation inspection with specifics.
 
 
+#### CWE antifeature
+
+If you are seeing this, a script may be attempting to do a Common Weakness Enumeration exploit with the key. Usually you should not see this, but pre-validation checks and pre-collecting of the @antifeature key may be present. This is an instance where it would be appreciated if a script flag for moderation is completed describing what you see.
+
 ### Q: Does OpenUserJS.org have script synchronization from a version control site?
 
 This site is currently a presentational userscript repository and is intended to distribute the final published product in a familiar community setting.
