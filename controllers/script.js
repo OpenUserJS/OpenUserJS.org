@@ -83,8 +83,6 @@ var getScriptPageTasks = function (aOptions) {
   var licenseConflict = false;
   var antifeature = null;
   var types = [];
-  var reservedKeys = Object.getOwnPropertyNames(Array.prototype)
-    .concat(Object.getOwnPropertyNames(Object.prototype), ['prototype', '__proto__']);
   var author = null;
   var collaborator = null;
 
@@ -191,7 +189,7 @@ var getScriptPageTasks = function (aOptions) {
       var value = aElement.value2;
       var CWE = 'CWE'; // Usually CWE-1321 but can be any Object property or added built-in property
 
-      if (reservedKeys.indexOf(key) !== -1) {
+      if (scriptStorage.reservedKeys.indexOf(key) !== -1) {
         value = '`' + key + '`' + (value ? ' ' + value : '');
         key = CWE;
       }

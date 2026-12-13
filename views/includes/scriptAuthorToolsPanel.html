@@ -47,7 +47,7 @@
         <input type="text" class="form-control" id="downloadurl" value="{{#script.meta.UserScript.downloadURL}}{{{script.meta.UserScript.downloadURL.0.value}}}{{/script.meta.UserScript.downloadURL}}{{^script.meta.UserScript.downloadURL}}{{{script.scriptPermalinkInstallPageUrl}}}{{/script.meta.UserScript.downloadURL}}" placeholder="empty" readonly="readonly">
         <span class="input-group-btn dropup">
           <button type="button" class="btn btn-default dropdown-toggle" id="alt-install-target-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Alternate download source targets"{{#newScript}} disabled="disabled"{{/newScript}}><span class="caret"></span> <span class="sr-only">Toggle Dropdown</span> </button>
-          <ul class="dropdown-menu scrollable-menu dropdown-menu-right" id="install-targets">
+          <ul class="dropdown-menu scrollable-menu-xs dropdown-menu-right" id="install-targets">
             {{#script.availableScriptPermalinkInstallPageUrl}}<li {{#default}}class="active"{{/default}}><a href="#" title="{{{url}}">{{label}}</a></li>{{/script.availableScriptPermalinkInstallPageUrl}}
           </ul>
         </span>
@@ -89,7 +89,7 @@
       <input id="spdx-short-id" type="text" class="form-control" aria-label="..." value="MIT" readonly="readonly">
       <span class="input-group-btn dropup">
         <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="OSI approved SPDX short id list"><img src="/images/license/osi16.png"> <span class="caret"></span> <span class="sr-only">Toggle Dropdown</span> </button>
-        <ul class="dropdown-menu scrollable-menu dropdown-menu-right" id="osi-spdx">
+        <ul class="dropdown-menu scrollable-menu-xs dropdown-menu-right" id="osi-spdx">
           {{#script.scriptAcceptableOSILicense}}<li><a href="#">{{shortIdSPDX}}</a></li>{{/script.scriptAcceptableOSILicense}}
         </ul>
       </span>
