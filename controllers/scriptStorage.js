@@ -1023,7 +1023,11 @@ exports.findMeta = findMeta;
 
 // CWE restricted
 var reservedKeys = Object.getOwnPropertyNames(Array.prototype)
-  .concat(Object.getOwnPropertyNames(Object.prototype), ['prototype', '__proto__']);
+  .concat(Object.getOwnPropertyNames(Object.prototype))
+    .concat(["prototype", "__proto__"])
+      .filter(function (aE, aI, aA) {
+        return (aA.indexOf(aE) === aI);
+      });
 exports.reservedKeys = reservedKeys;
 
 // Parse a specific metadata block content with a specified *pegjs* parser
@@ -1035,8 +1039,8 @@ function parseMeta(aParser, aString) {
   var rCWELineA = /\/\/@/;
   var rCWELineB = new RegExp(
     '// @(' +
-    reservedKeys.map(function(key) {
-      return key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    reservedKeys.map(function(aKey) {
+      return aKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }).join('|') +
     ')(?=\\s|$)(?:\\s+(.*))?'
   );
@@ -1051,18 +1055,18 @@ function parseMeta(aParser, aString) {
   var thisHeader = null;
   var hasSubKeyCWE = false;
 
-  lines = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
-    return (aElement.match(rLine));
+  lines = aString.split(/[\r\n]+/).filter(function (aE, aI, aA) {
+    return (aE.match(rLine));
   });
 
   // CWE-156 and similar
-  CWELinesA = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
-    return (aElement.match(rCWELineA));
+  CWELinesA = aString.split(/[\r\n]+/).filter(function (aE, aI, aA) {
+    return (aE.match(rCWELineA));
   });
 
   // CWE-1321 and similar
-  CWELinesB = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
-    return (aElement.match(rCWELineB));
+  CWELinesB = aString.split(/[\r\n]+/).filter(function (aE, aI, aA) {
+    return (aE.match(rCWELineB));
   });
 
   for (line in lines) {
@@ -1130,15 +1134,15 @@ function parseMeta(aParser, aString) {
     });
   }
 
-  ['antifeature', 'resource'].forEach(function (e, i, a) {
-    if (headers[e]) {
-      hasSubKeyCWE = headers[e].some(function (e, i, a) {
-        return reservedKeys.indexOf(e.value1) !== -1;
+  ['antifeature', 'resource'].forEach(function (aE, aI, aA) {
+    if (headers[aE]) {
+      hasSubKeyCWE = headers[aE].some(function (aE, aI, aA) {
+        return reservedKeys.indexOf(aE.value1) !== -1;
       });
 
       if (hasSubKeyCWE)
         headers[':CWE'].push({
-          value: 'Reserved JavaScript property name used in an @' + e + ' value in a Metadata Block.'
+          value: 'Reserved JavaScript property name used in an @' + aE + ' value in a Metadata Block.'
             + ' Certain UserScript engines may be vulnerable when parsing this script.'
         });
     }
