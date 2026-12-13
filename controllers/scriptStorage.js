@@ -1021,12 +1021,25 @@ function findMeta(aMeta, aQuery) {
 }
 exports.findMeta = findMeta;
 
+// CWE restricted
+var reservedKeys = Object.getOwnPropertyNames(Array.prototype)
+  .concat(Object.getOwnPropertyNames(Object.prototype), ['prototype', '__proto__']);
+exports.reservedKeys = reservedKeys;
+
 // Parse a specific metadata block content with a specified *pegjs* parser
 function parseMeta(aParser, aString) {
   var lines = {};
-  var CEVLines = {};
+  var CWELinesA = {};
+  var CWELinesB = {};
   var rLine = /\/\/ @(\S+)(?:\s+(.*))?/;
-  var rCEVLine = /\/\/@/;
+  var rCWELineA = /\/\/@/;
+  var rCWELineB = new RegExp(
+    '// @(' +
+    reservedKeys.map(function(key) {
+      return key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('|') +
+    ')(?=\\s|$)(?:\\s+(.*))?'
+  );
   var line = null;
   var header = null;
   var key = null;
@@ -1036,13 +1049,20 @@ function parseMeta(aParser, aString) {
   var headers = {};
   var i = null;
   var thisHeader = null;
+  var hasSubKeyCWE = false;
 
   lines = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
     return (aElement.match(rLine));
   });
 
-  CEVLines = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
-    return (aElement.match(rCEVLine));
+  // CWE-156 and similar
+  CWELinesA = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
+    return (aElement.match(rCWELineA));
+  });
+
+  // CWE-1321 and similar
+  CWELinesB = aString.split(/[\r\n]+/).filter(function (aElement, aIndex, aArray) {
+    return (aElement.match(rCWELineB));
   });
 
   for (line in lines) {
@@ -1094,15 +1114,36 @@ function parseMeta(aParser, aString) {
     });
   }
 
-  headers[':CVE'] = []; // NOTE: Important to prevent spoofing
+  headers[':CWE'] = []; // NOTE: Important to prevent spoofing
 
-  if (CEVLines.length > 0) {
-    headers[':CVE'].push(
-      {
-        value: 'Comment only in Metadata Block may be parsed as a Key in certain non-standard UserScript engines.'
-      }
-    );
+  if (CWELinesA.length > 0) {
+    headers[':CWE'].push({
+      value: 'Comment only in a Metadata Block may be parsed as a Key'
+        + ' in certain non-standard UserScript engines.'
+    });
   }
+
+  if (CWELinesB.length > 0) {
+    headers[':CWE'].push({
+      value: 'Reserved JavaScript property name used as a Key in a Metadata Block.'
+        + ' Certain UserScript engines may be vulnerable when parsing this script.'
+    });
+  }
+
+  ['antifeature', 'resource'].forEach(function (e, i, a) {
+    if (headers[e]) {
+      hasSubKeyCWE = headers[e].some(function (e, i, a) {
+        return reservedKeys.indexOf(e.value1) !== -1;
+      });
+
+      if (hasSubKeyCWE)
+        headers[':CWE'].push({
+          value: 'Reserved JavaScript property name used in an @' + e + ' value in a Metadata Block.'
+            + ' Certain UserScript engines may be vulnerable when parsing this script.'
+        });
+    }
+  });
+
   return headers;
 }
 exports.parseMeta = parseMeta;
@@ -1121,8 +1162,8 @@ exports.getMeta = function (aBufs, aCallback) {
   var hasUserScriptHeaderContent = false;
   var blocksContent = {};
   var blocks = {};
-  var CVE = null;
-  var CVES = [];
+  var CWE = null;
+  var CWES = [];
 
   for (; i < aBufs.length; ++i) {
     // Accumulate the indexed Buffer length to use with `totalLength` parameter
@@ -1150,20 +1191,20 @@ exports.getMeta = function (aBufs, aCallback) {
       for (parser in parsers) {
         if (blocksContent[parser]) {
           blocks[parser] = parseMeta(parsers[parser], blocksContent[parser]);
-          if (parser !== 'OpenUserJS' && blocks[parser][':CVE']) {
-            for (CVE in blocks[parser][':CVE']) {
-              CVES.push(blocks[parser][':CVE'][CVE]);
+          if (blocks[parser][':CWE']) {
+            for (CWE in blocks[parser][':CWE']) {
+              CWES.push(blocks[parser][':CWE'][CWE]);
             }
           }
-          delete blocks[parser][':CVE']
+          delete blocks[parser][':CWE']
         }
       }
 
-      if (CVES.length > 0) {
+      if (CWES.length > 0) {
         if (!blocks['OpenUserJS']) {
           blocks['OpenUserJS'] = {};
         }
-        blocks['OpenUserJS'].CVE = CVES;
+        blocks['OpenUserJS'].CWE = CWES;
       }
 
       aCallback(blocks);

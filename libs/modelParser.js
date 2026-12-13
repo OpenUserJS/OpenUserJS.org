@@ -279,7 +279,7 @@ var parseScript = function (aScript) {
   var supportURL = null;
   var contributionURL = null;
 
-  var CVES = null;
+  var CWES = null;
 
   var updateURL = null;
   var updateUtf = null;
@@ -509,11 +509,12 @@ var parseScript = function (aScript) {
   parseDateProperty(script, 'created');
   parseDateProperty(script, 'updated');
 
-  // CVE
-  CVES = findMeta(script.meta, 'OpenUserJS.CVE');
-  if (!!CVES && script.meta['OpenUserJS'].CVE.length > 0) {
-    script.hasCVE = true;
-    script.CVES = CVES;
+  // CWE
+
+  CWES = findMeta(script.meta, 'OpenUserJS.CWE');
+  if (!!CWES && script.meta['OpenUserJS'].CWE.length > 0) {
+    script.hasCWE = true;
+    script.CWES = CWES;
 
     script.showSourceNotices = true;
   }
