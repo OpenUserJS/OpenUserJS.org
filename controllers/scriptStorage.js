@@ -1022,12 +1022,11 @@ function findMeta(aMeta, aQuery) {
 exports.findMeta = findMeta;
 
 // CWE restricted
-var reservedKeys = Object.getOwnPropertyNames(Array.prototype)
-  .concat(Object.getOwnPropertyNames(Object.prototype))
-    .concat(["prototype", "__proto__"])
-      .filter(function (aE, aI, aA) {
-        return (aA.indexOf(aE) === aI);
-      });
+var reservedKeys = Object.getOwnPropertyNames(Object.prototype)
+  .concat(["prototype", "__proto__"])
+    .filter(function (aE, aI, aA) {
+      return (aA.indexOf(aE) === aI);
+    });
 exports.reservedKeys = reservedKeys;
 
 // Parse a specific metadata block content with a specified *pegjs* parser
