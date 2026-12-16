@@ -1037,7 +1037,7 @@ function parseMeta(aParser, aString) {
   var rLine = /\/\/ @(\S+)(?:\s+(.*))?/;
   var rCWELineA = /\/\/@/;
   var rCWELineB = new RegExp(
-    '// @(' +
+    '// @(?:(?:name|description|antifeature):)?(' +
     reservedKeys.map(function(aKey) {
       return aKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }).join('|') +
@@ -1053,6 +1053,7 @@ function parseMeta(aParser, aString) {
   var i = null;
   var thisHeader = null;
   var hasSubKeyCWE = false;
+  var hasLocaleCWE = false;
 
   lines = aString.split(/[\r\n]+/).filter(function (aE, aI, aA) {
     return (aE.match(rLine));
@@ -1141,8 +1142,24 @@ function parseMeta(aParser, aString) {
 
       if (hasSubKeyCWE)
         headers[':CWE'].push({
-          value: 'Reserved JavaScript property name used in an @' + aE + ' value in a Metadata Block.'
-            + ' Certain UserScript engines may be vulnerable when parsing this script.'
+          value: 'Reserved JavaScript property name used in an @' + aE
+            + ' value in a Metadata Block.'
+              + ' Certain UserScript engines may be vulnerable when parsing this script.'
+        });
+    }
+  });
+
+  ['name', 'description', 'antifeature'].forEach(function (aE, aI, aA) {
+    if (headers[aE]) {
+      hasLocaleCWE = headers[aE].some(function (aE, aI, aA) {
+        return reservedKeys.indexOf(aE.locale) !== -1;
+      });
+
+      if (hasLocaleCWE)
+        headers[':CWE'].push({
+          value: 'Reserved JavaScript property name used in an @' + aE
+            + ' locale in a Metadata Block.'
+              + ' Certain UserScript engines may be vulnerable when parsing this script.'
         });
     }
   });
