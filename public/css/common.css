@@ -536,6 +536,7 @@ ul.flaggedList {
   height: auto;
   max-height: 350px;
   max-height: max(350px, 60vh);
+  min-width: 250px;
   overflow-x: hidden;
 }
 
