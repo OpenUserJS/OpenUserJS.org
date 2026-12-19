@@ -1039,9 +1039,8 @@ var reservedKeys = Object.getOwnPropertyNames(Object.prototype)
 exports.reservedKeys = reservedKeys;
 
 // Parse a specific metadata block content with a specified *pegjs* parser
-function parseMeta(aParser, aString) {
-  var parserName;
-  var key;
+function parseMeta(aParserObj, aString) {
+  var parser = null;
   var lines = {};
   var CWELinesA = {};
   var CWELinesB = {};
@@ -1065,10 +1064,10 @@ function parseMeta(aParser, aString) {
   var thisHeader = null;
   var hasSubKeyCWE = false;
   var hasLocaleCWE = false;
+  var hasLicenseCWE = false;
 
-  for (key in parsers) {
-    if (parsers.hasOwnProperty(key) && parsers[key] === aParser) {
-      parserName = key;
+  for (parser in parsers) {
+    if (parsers.hasOwnProperty(parser) && parsers[parser] === aParserObj) {
       break;
     }
   }
@@ -1089,7 +1088,7 @@ function parseMeta(aParser, aString) {
 
   for (line in lines) {
     try {
-      header = aParser.parse(lines[line], { startRule: 'line' });
+      header = aParserObj.parse(lines[line], { startRule: 'line' });
     } catch (aE) {
       // Ignore anything not understood
       header = null;
@@ -1137,7 +1136,7 @@ function parseMeta(aParser, aString) {
   }
 
   // NOTE: Important to prevent spoofings
-  headers[':' + parserName] = aString;
+  headers[':' + parser] = aString;
   headers[':CWE'] = [];
 
   if (CWELinesA.length > 0) {
@@ -1160,12 +1159,13 @@ function parseMeta(aParser, aString) {
         return reservedKeys.indexOf(aE.value1) !== -1;
       });
 
-      if (hasSubKeyCWE)
+      if (hasSubKeyCWE) {
         headers[':CWE'].push({
           value: 'Reserved JavaScript property name used in an @' + aE
             + ' value in a Metadata Block.'
               + ' Certain UserScript engines may be vulnerable when parsing this script.'
         });
+      }
     }
   });
 
@@ -1175,14 +1175,30 @@ function parseMeta(aParser, aString) {
         return reservedKeys.indexOf(aE.locale) !== -1;
       });
 
-      if (hasLocaleCWE)
+      if (hasLocaleCWE) {
         headers[':CWE'].push({
           value: 'Reserved JavaScript property name used in an @' + aE
             + ' locale in a Metadata Block.'
               + ' Certain UserScript engines may be vulnerable when parsing this script.'
         });
+      }
     }
   });
+
+  if (headers['license']) {
+    hasLicenseCWE = headers['license'].some(function (aE, aI, aA) {
+      var thisSPDX = aE.value.split(';')[0].trim();
+      return reservedKeys.indexOf(thisSPDX) !== -1;
+    });
+
+    if (hasLicenseCWE) {
+      headers[':CWE'].push({
+        value: 'Reserved JavaScript property name used in an @license'
+          + ' value in a Metadata Block.'
+          + ' Certain UserScript engines may be vulnerable when parsing this script.'
+      });
+    }
+  }
 
   return headers;
 }
