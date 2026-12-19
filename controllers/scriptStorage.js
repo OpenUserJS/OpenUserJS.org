@@ -1065,6 +1065,7 @@ function parseMeta(aParser, aString) {
   var thisHeader = null;
   var hasSubKeyCWE = false;
   var hasLocaleCWE = false;
+  var hasLicenseCWE = false;
 
   for (key in parsers) {
     if (parsers.hasOwnProperty(key) && parsers[key] === aParser) {
@@ -1183,6 +1184,20 @@ function parseMeta(aParser, aString) {
         });
     }
   });
+
+  if (headers['license']) {
+    hasLicenseCWE = headers['license'].some(function (aE, aI, aA) {
+      var SPDX = aE.value.split(';')[0].trim();
+      return reservedKeys.indexOf(SPDX) !== -1;
+    });
+
+    if (hasLicenseCWE)
+      headers[':CWE'].push({
+        value: 'Reserved JavaScript property name used in an @license'
+          + ' value in a Metadata Block.'
+          + ' Certain UserScript engines may be vulnerable when parsing this script.'
+      });
+  }
 
   return headers;
 }
