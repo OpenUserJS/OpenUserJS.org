@@ -1832,7 +1832,10 @@ exports.userGitHubImportScriptPage = function (aReq, aRes, aNext) {
 
         for (parser in scriptStorage.parsers) {
           rHeaderContent = new RegExp(
-            '^(?:\\uFEFF)?\/\/ ==' + parser + '==([\\s\\S]*?)^\/\/ ==\/'+ parser + '==', 'm'
+            '^(?:\\uFEFF)?\/\/ ==' + parser + '==(?:\\n|\\r\\n|\\r)' +
+              '([\\s\\S]*?)' +
+                '^\/\/ ==\/' + parser + '==',
+            'm'
           );
           headerContent = rHeaderContent.exec(aBlobUtf8);
           if (headerContent && headerContent[1]) {
@@ -1852,6 +1855,19 @@ exports.userGitHubImportScriptPage = function (aReq, aRes, aNext) {
               blocks[parser] = scriptStorage.parseMeta(
                 scriptStorage.parsers[parser], blocksContent[parser]
               );
+
+              if (blocks[parser][':' + parser]) {
+                blocks[parser + 'Str'] = blocks[parser][':' + parser];
+              }
+              delete blocks[parser][':' + parser];
+
+              if (blocks[parser][':CWE']) {
+                for (CWE in blocks[parser][':CWE']) {
+                  CWES.push(blocks[parser][':CWE'][CWE]);
+                }
+              }
+              delete blocks[parser][':CWE'];
+
             }
           }
           scriptStorage.storeScript(authedUser, blocks, aBlobUtf8, false, onScriptStored);

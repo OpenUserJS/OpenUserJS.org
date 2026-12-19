@@ -866,8 +866,17 @@ exports.sendMeta = function (aReq, aRes, aNext) {
   }
 
   function render() {
-    var metaJSON = JSON.stringify(meta, null, isPro ? '' : ' ');
     var hash = null;
+    var parser = null;
+    var metaJSON = null;
+
+    for (parser in parsers) {
+      if (parsers.hasOwnProperty(parser)) {
+        delete meta[parser + 'Str'];
+      }
+    }
+
+    metaJSON = JSON.stringify(meta, null, isPro ? '' : ' ');
 
     // HTTP/1.1 Caching
     aRes.set('Cache-Control', 'public, max-age=' + maxAge +
@@ -1031,6 +1040,8 @@ exports.reservedKeys = reservedKeys;
 
 // Parse a specific metadata block content with a specified *pegjs* parser
 function parseMeta(aParser, aString) {
+  var parserName;
+  var key;
   var lines = {};
   var CWELinesA = {};
   var CWELinesB = {};
@@ -1054,6 +1065,13 @@ function parseMeta(aParser, aString) {
   var thisHeader = null;
   var hasSubKeyCWE = false;
   var hasLocaleCWE = false;
+
+  for (key in parsers) {
+    if (parsers.hasOwnProperty(key) && parsers[key] === aParser) {
+      parserName = key;
+      break;
+    }
+  }
 
   lines = aString.split(/[\r\n]+/).filter(function (aE, aI, aA) {
     return (aE.match(rLine));
@@ -1118,7 +1136,9 @@ function parseMeta(aParser, aString) {
     });
   }
 
-  headers[':CWE'] = []; // NOTE: Important to prevent spoofing
+  // NOTE: Important to prevent spoofings
+  headers[':' + parserName] = aString;
+  headers[':CWE'] = [];
 
   if (CWELinesA.length > 0) {
     headers[':CWE'].push({
@@ -1195,7 +1215,10 @@ exports.getMeta = function (aBufs, aCallback) {
 
     for (parser in parsers) {
       rHeaderContent = new RegExp(
-        '^(?:\\uFEFF)?\/\/ ==' + parser + '==([\\s\\S]*?)^\/\/ ==\/'+ parser + '==', 'm'
+        '^(?:\\uFEFF)?\/\/ ==' + parser + '==(?:\\n|\\r\\n|\\r)' +
+          '([\\s\\S]*?)' +
+            '^\/\/ ==\/' + parser + '==',
+        'm'
       );
       headerContent = rHeaderContent.exec(str);
       if (headerContent && headerContent[1]) {
@@ -1211,12 +1234,19 @@ exports.getMeta = function (aBufs, aCallback) {
       for (parser in parsers) {
         if (blocksContent[parser]) {
           blocks[parser] = parseMeta(parsers[parser], blocksContent[parser]);
+
+          if (blocks[parser][':' + parser]) {
+            blocks[parser + 'Str'] = blocks[parser][':' + parser];
+          }
+          delete blocks[parser][':' + parser];
+
           if (blocks[parser][':CWE']) {
             for (CWE in blocks[parser][':CWE']) {
               CWES.push(blocks[parser][':CWE'][CWE]);
             }
           }
-          delete blocks[parser][':CWE']
+          delete blocks[parser][':CWE'];
+
         }
       }
 
